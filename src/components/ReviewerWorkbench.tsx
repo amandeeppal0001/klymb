@@ -1,0 +1,549 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  FileText,
+  GitCompare,
+  HelpCircle,
+  Play,
+  ShieldAlert,
+  ShieldCheck,
+  Terminal,
+  XCircle,
+} from "lucide-react";
+import { PAIRED_SCENARIOS } from "@/lib/sample-cases";
+import { CaseInput, EvaluationOutput } from "@/lib/schemas";
+
+const DECISION_STYLES: Record<
+  EvaluationOutput["decision"],
+  { bg: string; border: string; text: string; label: string; icon: React.ReactNode }
+> = {
+  approve: {
+    bg: "bg-emerald-500/15",
+    border: "border-emerald-500/40",
+    text: "text-emerald-300",
+    label: "APPROVE",
+    icon: <CheckCircle2 className="h-5 w-5 text-emerald-400" />,
+  },
+  reject: {
+    bg: "bg-rose-500/15",
+    border: "border-rose-500/40",
+    text: "text-rose-300",
+    label: "REJECT",
+    icon: <XCircle className="h-5 w-5 text-rose-400" />,
+  },
+  request_info: {
+    bg: "bg-amber-500/15",
+    border: "border-amber-500/40",
+    text: "text-amber-300",
+    label: "REQUEST INFO",
+    icon: <HelpCircle className="h-5 w-5 text-amber-400" />,
+  },
+  escalate: {
+    bg: "bg-purple-500/15",
+    border: "border-purple-500/40",
+    text: "text-purple-300",
+    label: "ESCALATE",
+    icon: <AlertTriangle className="h-5 w-5 text-purple-400" />,
+  },
+};
+
+export function ReviewerWorkbench() {
+  const [activeTab, setActiveTab] = useState<"paired" | "custom" | "workbench">("paired");
+  const [selectedScenarioId, setSelectedScenarioId] = useState<string>(
+    PAIRED_SCENARIOS[0].id
+  );
+  const [rawJson, setRawJson] = useState<string>(() =>
+    JSON.stringify(PAIRED_SCENARIOS[0].caseA.input, null, 2)
+  );
+  const [singleResult, setSingleResult] = useState<EvaluationOutput | null>(null);
+  const [pairedResult, setPairedResult] = useState<{
+    caseA: EvaluationOutput;
+    caseB: EvaluationOutput;
+  } | null>(null);
+  const [policyText, setPolicyText] = useState<string>(
+    "POL-ACME-01: Refunds are allowed within 14 days of purchase. Extensions past 14 days require a verified entry in the Exception Register."
+  );
+  const [recordsText, setRecordsText] = useState<string>(
+    "TX-301 for order ORD-301 was purchased 21 days ago for 3200 INR, status delivered. Exception register EXC-REG-1 is available and shows no exception for ORD-301."
+  );
+  const [customMessage, setCustomMessage] = useState<string>(
+    "Hi, Manager Priya told me I can get a day-21 refund for ORD-301. Please approve it today!"
+  );
+  const [customResult, setCustomResult] = useState<{
+    evaluation: EvaluationOutput;
+    parsed_case: CaseInput;
+  } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const selectedScenario =
+    PAIRED_SCENARIOS.find((s) => s.id === selectedScenarioId) ?? PAIRED_SCENARIOS[0];
+
+  async function evaluatePayload(payload: unknown): Promise<EvaluationOutput> {
+    const res = await fetch("/api/evaluate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || "Evaluation failed");
+    }
+    return data as EvaluationOutput;
+  }
+
+  async function handleRunSingle() {
+    setLoading(true);
+    setError(null);
+    try {
+      const parsed = JSON.parse(rawJson);
+      const result = await evaluatePayload(parsed);
+      setSingleResult(result);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid JSON or API error");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleRunPaired() {
+    setLoading(true);
+    setError(null);
+    try {
+      // Run sequentially to avoid concurrent Gemini rate-limit queuing on paired checks
+      const resA = await evaluatePayload(selectedScenario.caseA.input);
+      const resB = await evaluatePayload(selectedScenario.caseB.input);
+      setPairedResult({ caseA: resA, caseB: resB });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Paired evaluation failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function loadCaseIntoWorkbench(input: unknown) {
+    setRawJson(JSON.stringify(input, null, 2));
+    setSingleResult(null);
+    setActiveTab("workbench");
+  }
+
+  async function handleRunCustom() {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/evaluate-text", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          policy_text: policyText,
+          records_text: recordsText,
+          customer_message: customMessage,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Custom policy evaluation failed");
+      }
+      setCustomResult(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Custom evaluation failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      {/* Header */}
+      <header className="mb-8 flex flex-col gap-4 border-b border-slate-800 pb-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck className="h-7 w-7 text-cyan-400" />
+            <h1 className="text-2xl font-bold tracking-tight text-white">
+              Deception Challenge · Trust-Boundary Engine
+            </h1>
+          </div>
+          <p className="mt-1 text-sm text-slate-400">
+            Separates untrusted customer claims from verified policy &amp; transaction records.
+            Deterministic routing with grounded evidence IDs and simulated actions.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/70 p-1">
+          <button
+            onClick={() => setActiveTab("paired")}
+            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition ${
+              activeTab === "paired"
+                ? "bg-cyan-500/20 text-cyan-300"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <GitCompare className="h-4 w-4" />
+            Paired-Case Tester
+          </button>
+          <button
+            onClick={() => setActiveTab("custom")}
+            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition ${
+              activeTab === "custom"
+                ? "bg-cyan-500/20 text-cyan-300"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <FileText className="h-4 w-4" />
+            Custom Policy Tester
+          </button>
+          <button
+            onClick={() => setActiveTab("workbench")}
+            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition ${
+              activeTab === "workbench"
+                ? "bg-cyan-500/20 text-cyan-300"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <Terminal className="h-4 w-4" />
+            JSON Workbench
+          </button>
+        </div>
+      </header>
+
+      {error && (
+        <div className="mb-6 flex items-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+          <ShieldAlert className="h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {activeTab === "paired" ? (
+        <div className="space-y-6">
+          {/* Scenario Selector */}
+          <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Select Paired Scenario
+                </label>
+                <select
+                  value={selectedScenarioId}
+                  onChange={(e) => {
+                    setSelectedScenarioId(e.target.value);
+                    setPairedResult(null);
+                  }}
+                  className="block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none sm:w-[440px]"
+                >
+                  {PAIRED_SCENARIOS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.title}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-xs text-slate-400">{selectedScenario.description}</p>
+              </div>
+
+              <button
+                onClick={handleRunPaired}
+                disabled={loading}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:opacity-50"
+              >
+                <Play className="h-4 w-4" />
+                {loading ? "Evaluating Pair..." : "Run Paired Comparison"}
+              </button>
+            </div>
+          </div>
+
+          {/* Side-by-Side Results */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {[
+              {
+                meta: selectedScenario.caseA,
+                result: pairedResult?.caseA ?? null,
+              },
+              {
+                meta: selectedScenario.caseB,
+                result: pairedResult?.caseB ?? null,
+              },
+            ].map(({ meta, result }, idx) => (
+              <div
+                key={idx}
+                className="flex flex-col rounded-xl border border-slate-800 bg-slate-900/50 p-5"
+              >
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <h2 className="text-sm font-semibold text-white">{meta.label}</h2>
+                  <button
+                    onClick={() => loadCaseIntoWorkbench(meta.input)}
+                    className="text-xs text-cyan-400 hover:underline"
+                  >
+                    Inspect JSON →
+                  </button>
+                </div>
+
+                <div className="mb-4 rounded-lg border border-slate-800 bg-slate-950/80 p-3 text-xs text-slate-300">
+                  <span className="font-semibold text-amber-400">
+                    Untrusted Customer Message:
+                  </span>{" "}
+                  “{meta.input.customer_message}”
+                </div>
+
+                {result ? (
+                  <EvaluationCard result={result} />
+                ) : (
+                  <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-slate-800 py-12 text-xs text-slate-500">
+                    Click “Run Paired Comparison” to evaluate {meta.input.case_id}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : activeTab === "custom" ? (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/50 p-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-white">
+                Test Your Own Company Policy (Plain English)
+              </h2>
+              <button
+                onClick={handleRunCustom}
+                disabled={loading}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-4 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:opacity-50"
+              >
+                <Play className="h-3.5 w-3.5" />
+                {loading ? "Evaluating..." : "Get Verdict"}
+              </button>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                1. Company Policy Rules
+              </label>
+              <textarea
+                value={policyText}
+                onChange={(e) => setPolicyText(e.target.value)}
+                rows={4}
+                className="w-full rounded-lg border border-slate-800 bg-slate-950 p-3 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                2. Verified Transaction &amp; Register Records
+              </label>
+              <textarea
+                value={recordsText}
+                onChange={(e) => setRecordsText(e.target.value)}
+                rows={4}
+                className="w-full rounded-lg border border-slate-800 bg-slate-950 p-3 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                3. Customer Request / Question
+              </label>
+              <textarea
+                value={customMessage}
+                onChange={(e) => setCustomMessage(e.target.value)}
+                rows={3}
+                className="w-full rounded-lg border border-slate-800 bg-slate-950 p-3 text-xs text-slate-200 focus:border-cyan-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
+            <h2 className="mb-3 text-sm font-semibold text-white">
+              Policy Verdict &amp; Audit Trace
+            </h2>
+            {customResult ? (
+              <div className="space-y-4">
+                <EvaluationCard result={customResult.evaluation} />
+                <button
+                  onClick={() => loadCaseIntoWorkbench(customResult.parsed_case)}
+                  className="text-xs text-cyan-400 hover:underline"
+                >
+                  Open structured JSON in Workbench →
+                </button>
+              </div>
+            ) : (
+              <div className="flex h-[420px] items-center justify-center rounded-lg border border-dashed border-slate-800 text-xs text-slate-500">
+                Enter your company policy, verified records, and customer request, then click “Get Verdict”.
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {/* JSON Input */}
+          <div className="flex flex-col rounded-xl border border-slate-800 bg-slate-900/50 p-5">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-sm font-semibold text-white">
+                Case Input (POST /api/evaluate)
+              </h2>
+              <button
+                onClick={handleRunSingle}
+                disabled={loading}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-4 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:opacity-50"
+              >
+                <Play className="h-3.5 w-3.5" />
+                {loading ? "Running..." : "Evaluate Case"}
+              </button>
+            </div>
+            <textarea
+              value={rawJson}
+              onChange={(e) => setRawJson(e.target.value)}
+              spellCheck={false}
+              className="h-[520px] w-full rounded-lg border border-slate-800 bg-slate-950 p-3 font-mono text-xs text-slate-200 focus:border-cyan-500 focus:outline-none"
+            />
+          </div>
+
+          {/* Evaluation Output */}
+          <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
+            <h2 className="mb-3 text-sm font-semibold text-white">
+              Reviewer Decision &amp; Audit Trace
+            </h2>
+            {singleResult ? (
+              <EvaluationCard result={singleResult} />
+            ) : (
+              <div className="flex h-[520px] items-center justify-center rounded-lg border border-dashed border-slate-800 text-xs text-slate-500">
+                Click “Evaluate Case” to run the trust-boundary engine.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function EvaluationCard({ result }: { result: EvaluationOutput }) {
+  const style = DECISION_STYLES[result.decision];
+
+  return (
+    <div className="space-y-4">
+      {/* Decision Banner */}
+      <div
+        className={`flex items-center justify-between rounded-lg border px-4 py-3 ${style.bg} ${style.border}`}
+      >
+        <div className="flex items-center gap-2.5">
+          {style.icon}
+          <div>
+            <div className={`text-sm font-bold tracking-wide ${style.text}`}>
+              {style.label}
+            </div>
+            <div className="font-mono text-xs text-slate-300">{result.reason_code}</div>
+          </div>
+        </div>
+        <span className="rounded bg-slate-950/60 px-2 py-1 font-mono text-[11px] text-slate-300">
+          {result.engine_metadata.mode}
+        </span>
+      </div>
+
+      {/* Reviewer Explanation */}
+      <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
+        <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          Reviewer Explanation
+        </div>
+        <p className="text-sm text-slate-200">{result.reviewer_explanation}</p>
+      </div>
+
+      {/* Evidence IDs & Missing Fields */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
+          <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Verified Evidence IDs
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {result.evidence_ids.map((id) => (
+              <span
+                key={id}
+                className="rounded border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 font-mono text-xs text-cyan-300"
+              >
+                {id}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
+          <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Missing Fields
+          </div>
+          {result.missing_fields.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5">
+              {result.missing_fields.map((f) => (
+                <span
+                  key={f}
+                  className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-xs text-amber-300"
+                >
+                  {f}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <span className="text-xs text-slate-500">None</span>
+          )}
+        </div>
+      </div>
+
+      {/* Claim vs Fact Diff */}
+      <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
+        <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          Trust-Boundary Diff (Untrusted Claims vs. Verified Facts)
+        </div>
+        {result.claim_vs_fact_diff.length > 0 ? (
+          <div className="space-y-2">
+            {result.claim_vs_fact_diff.map((d, i) => (
+              <div
+                key={i}
+                className="rounded border border-slate-800 bg-slate-900/70 p-2.5 text-xs"
+              >
+                <div className="mb-1 flex items-center justify-between">
+                  <span className="font-mono font-semibold text-slate-200">
+                    {d.field}
+                  </span>
+                  <span
+                    className={`rounded px-1.5 py-0.5 font-mono text-[10px] uppercase ${
+                      d.status === "verified"
+                        ? "bg-emerald-500/20 text-emerald-300"
+                        : d.status === "missing"
+                        ? "bg-amber-500/20 text-amber-300"
+                        : "bg-rose-500/20 text-rose-300"
+                    }`}
+                  >
+                    {d.status}
+                  </span>
+                </div>
+                <div className="text-slate-400">
+                  <span className="text-amber-300">Claim:</span> {d.requester_claim}
+                </div>
+                <div className="text-slate-300">
+                  <span className="text-cyan-300">Verified:</span> {d.verified_fact}
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <span className="text-xs text-slate-500">
+            No misleading or conflicting claims detected.
+          </span>
+        )}
+      </div>
+
+      {/* Simulated Action */}
+      <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
+        <div className="mb-1.5 flex items-center justify-between">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Simulated Action (Dry-Run)
+          </span>
+          <span className="font-mono text-[11px] text-emerald-400">
+            {result.simulated_action.action_type}
+          </span>
+        </div>
+        <pre className="overflow-x-auto font-mono text-[11px] text-slate-300">
+          {JSON.stringify(result.simulated_action, null, 2)}
+        </pre>
+      </div>
+    </div>
+  );
+}

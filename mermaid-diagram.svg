@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800.2609999999997 1242.257" width="800.2609999999997" height="1242.257" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="A" data-to="B" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="391.52149999999995,76.9 391.52149999999983,124.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="B" data-to="C" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="391.52149999999983,161.8 391.52149999999983,185.8 185.46299999999997,185.8 185.46299999999997,209.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="B" data-to="D" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="391.52149999999983,161.8 391.52149999999983,185.8 559.5934999999998,185.8 559.5934999999998,294.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="C" data-to="E" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="185.46299999999997,246.70000000000002 185.46299999999997,294.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="E" data-to="F" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="185.46299999999997,331.6 185.46299999999994,379.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="D" data-to="G" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="559.5934999999998,331.6 559.5934999999998,379.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="F" data-to="H" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="185.46299999999997,416.5 185.46299999999997,440.5 391.52149999999995,440.5 391.52149999999995,464.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="G" data-to="H" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="559.5934999999998,416.5 559.5934999999998,440.5 391.52149999999995,440.5 391.52149999999995,464.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="H" data-to="I" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="391.52149999999995,501.4 391.52149999999995,549.4" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="I" data-to="J" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Verified Violation / No Exception" points="343.5043999999999,661.4399 343.5043999999999,733.457 142.45449999999988,733.457 142.45449999999985,837.757" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="I" data-to="K" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Policy Met / Verified Exception" points="375.5157999999999,693.4513 375.5157999999999,745.457 309.01049999999987,745.457 309.01049999999987,837.757" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="I" data-to="L" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Missing Fields / Register Offline" points="407.5271999999999,693.4513000000001 407.5271999999999,745.457 474.0324999999999,745.457 474.0324999999999,837.757" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="I" data-to="M" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Conflicting Verified Records / Anomaly" points="439.53859999999986,661.4399000000001 439.53859999999986,733.457 657.8064999999999,733.457 657.8064999999998,837.757" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="J" data-to="N" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="142.45449999999985,874.6569999999999 142.45449999999985,892.6569999999999 363.9192499999999,892.6569999999999 363.9192499999999,910.6569999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="K" data-to="N" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="309.01049999999987,874.6569999999999 309.01049999999987,892.6569999999999 363.9192499999999,892.6569999999999 363.9192499999999,910.6569999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="L" data-to="N" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="474.0324999999999,874.6569999999999 474.0324999999999,892.6569999999999 363.9192499999999,892.6569999999999 363.9192499999999,910.6569999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="M" data-to="N" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="657.8064999999998,874.6569999999999 657.8064999999998,892.6569999999999 363.9192499999999,892.6569999999999 363.9192499999999,910.6569999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="N" data-to="O" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="363.9192499999999,947.5569999999999 363.9192499999999,995.5569999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="O" data-to="P" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="363.9192499999999,1032.4569999999999 363.9192499999999,1080.4569999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="P" data-to="Q" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="363.9192499999999,1117.357 363.9192499999999,1165.357" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="I" data-to="J" data-label="Verified Violation / No Exception">
+  <rect x="59.45449999999987" y="776.457" width="165.556" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="142.23249999999987" y="791.607" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Verified Violation / No Exception</text>
+</g>
+<g class="edge-label" data-from="I" data-to="K" data-label="Policy Met / Verified Exception">
+  <rect x="229.01049999999987" y="752.457" width="159.02200000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="308.5214999999999" y="767.607" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Policy Met / Verified Exception</text>
+</g>
+<g class="edge-label" data-from="I" data-to="L" data-label="Missing Fields / Register Offline">
+  <rect x="392.0324999999999" y="752.457" width="163.77399999999997" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="473.9194999999999" y="767.607" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Missing Fields / Register Offline</text>
+</g>
+<g class="edge-label" data-from="I" data-to="M" data-label="Conflicting Verified Records / Anomaly">
+  <rect x="559.8064999999999" y="776.457" width="195.25600000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="657.4345" y="791.607" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Conflicting Verified Records / Anomaly</text>
+</g>
+<g class="node" data-id="A" data-label="Incoming Case (POST /api/evaluate)" data-shape="rectangle">
+  <rect x="266.4359999999999" y="40" width="250.17099999999994" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="391.5214999999999" y="58.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Incoming Case (POST /api/evaluate)</text>
+</g>
+<g class="node" data-id="B" data-label="Input Validator (Zod / Pydantic)" data-shape="rectangle">
+  <rect x="281.99699999999984" y="124.9" width="219.04899999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="391.52149999999983" y="143.35000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Input Validator (Zod / Pydantic)</text>
+</g>
+<g class="node" data-id="C" data-label="Untrusted Zone: Customer Message" data-shape="rectangle">
+  <rect x="59.26599999999996" y="209.8" width="252.394" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="185.46299999999997" y="228.25" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Untrusted Zone: Customer Message</text>
+</g>
+<g class="node" data-id="D" data-label="Trusted Zone: Policy Packet, Tx Records, Exception Register" data-shape="rectangle">
+  <rect x="358.92599999999993" y="294.70000000000005" width="401.33499999999987" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="559.5934999999998" y="313.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Trusted Zone: Policy Packet, Tx Records, Exception Register</text>
+</g>
+<g class="node" data-id="E" data-label="LLM Claim Extractor (Strict JSON Schema)" data-shape="rectangle">
+  <rect x="40" y="294.70000000000005" width="290.92599999999993" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="185.46299999999997" y="313.15000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">LLM Claim Extractor (Strict JSON Schema)</text>
+</g>
+<g class="node" data-id="F" data-label="Unverified Claims Object" data-shape="rectangle">
+  <rect x="94.09299999999996" y="379.6" width="182.73999999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="185.46299999999997" y="398.05" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Unverified Claims Object</text>
+</g>
+<g class="node" data-id="G" data-label="Verified Fact Store (Tagged source='verified')" data-shape="rectangle">
+  <rect x="404.49749999999983" y="379.6" width="310.19199999999995" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="559.5934999999998" y="398.05" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Verified Fact Store (Tagged source=&#39;verified&#39;)</text>
+</g>
+<g class="node" data-id="H" data-label="Deterministic Policy &amp; Consistency Engine" data-shape="rectangle">
+  <rect x="248.28149999999994" y="464.5" width="286.47999999999996" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="391.52149999999995" y="482.95" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Deterministic Policy &amp; Consistency Engine</text>
+</g>
+<g class="node" data-id="I" data-label="Decision Router" data-shape="diamond">
+  <polygon points="391.52149999999995,549.4 471.54999999999995,629.4285 391.52149999999995,709.457 311.49299999999994,629.4285" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="391.52149999999995" y="629.4285" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Decision Router</text>
+</g>
+<g class="node" data-id="J" data-label="reject" data-shape="rectangle">
+  <rect x="104.43649999999985" y="837.757" width="76.036" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="142.45449999999985" y="856.207" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">reject</text>
+</g>
+<g class="node" data-id="K" data-label="approve" data-shape="rectangle">
+  <rect x="262.8414999999999" y="837.757" width="92.338" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="309.01049999999987" y="856.207" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">approve</text>
+</g>
+<g class="node" data-id="L" data-label="request_info" data-shape="rectangle">
+  <rect x="416.00749999999994" y="837.757" width="116.05000000000001" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="474.0324999999999" y="856.207" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">request_info</text>
+</g>
+<g class="node" data-id="M" data-label="escalate" data-shape="rectangle">
+  <rect x="611.6374999999998" y="837.757" width="92.338" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="657.8064999999998" y="856.207" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">escalate</text>
+</g>
+<g class="node" data-id="N" data-label="Action Simulator (Dry-Run Payload)" data-shape="rectangle">
+  <rect x="240.68624999999994" y="910.6569999999999" width="246.46599999999995" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="363.9192499999999" y="929.107" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Action Simulator (Dry-Run Payload)</text>
+</g>
+<g class="node" data-id="O" data-label="LLM Reviewer Summarizer (Grounded in Decision + IDs)" data-shape="rectangle">
+  <rect x="179.18324999999996" y="995.5569999999999" width="369.4719999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="363.9192499999999" y="1014.007" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">LLM Reviewer Summarizer (Grounded in Decision + IDs)</text>
+</g>
+<g class="node" data-id="P" data-label="Evidence ID Guardrail Check" data-shape="rectangle">
+  <rect x="258.0997499999999" y="1080.4569999999999" width="211.63899999999998" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="363.9192499999999" y="1098.907" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Evidence ID Guardrail Check</text>
+</g>
+<g class="node" data-id="Q" data-label="Validated JSON Response + UI Audit View" data-shape="rectangle">
+  <rect x="222.1612499999999" y="1165.357" width="283.51599999999996" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="363.9192499999999" y="1183.807" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Validated JSON Response + UI Audit View</text>
+</g>
+</svg>
