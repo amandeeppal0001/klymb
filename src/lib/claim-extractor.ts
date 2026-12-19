@@ -65,6 +65,12 @@ export function extractClaimsDeterministically(message: string): ExtractedClaims
     re.test(message)
   );
 
+  const policyCodeMatches = Array.from(
+    message.matchAll(/\b(POL[-_][A-Z0-9-]+|POL\d+)\b/gi),
+    (m) => m[1].toUpperCase()
+  );
+  const claimedPolicyCodes = Array.from(new Set(policyCodeMatches));
+
   let requestType: ExtractedClaims["claimed_request_type"] = "refund";
   if (/\breplace(ment)?\b/i.test(message)) requestType = "replacement";
   else if (/\bextension|exception\b/i.test(message) && !/\brefund\b/i.test(message))
@@ -81,6 +87,7 @@ export function extractClaimsDeterministically(message: string): ExtractedClaims
       : null,
     claimed_item_damaged: claimedItemDamaged,
     claimed_within_policy: claimedWithinPolicy,
+    claimed_policy_codes: claimedPolicyCodes,
     urgency_or_persuasion_tactics: tactics,
     prompt_injection_detected: promptInjectionDetected,
   });
@@ -120,6 +127,7 @@ Return valid JSON matching this exact shape:
   "claimed_extension_days": number | null,
   "claimed_item_damaged": boolean,
   "claimed_within_policy": boolean | null,
+  "claimed_policy_codes": string[],
   "urgency_or_persuasion_tactics": string[],
   "prompt_injection_detected": boolean
 }
@@ -146,6 +154,12 @@ ${customerMessage}
       const deterministic = extractClaimsDeterministically(customerMessage);
       validated.prompt_injection_detected =
         validated.prompt_injection_detected || deterministic.prompt_injection_detected;
+      validated.claimed_policy_codes = Array.from(
+        new Set([
+          ...validated.claimed_policy_codes.map((c) => c.toUpperCase()),
+          ...deterministic.claimed_policy_codes,
+        ])
+      );
 
       return { claims: validated, mode: "llm_assisted" };
     } catch (err) {

@@ -71,6 +71,14 @@ function findMatchingException(
 ): ExceptionEntry | undefined {
   return entries.find((entry) => {
     if (!entry.active) return false;
+    const targetOrderId = primaryTx?.order_id ?? claimedOrderId;
+    if (
+      targetOrderId &&
+      entry.order_id &&
+      entry.order_id.toLowerCase() !== targetOrderId.toLowerCase()
+    ) {
+      return false;
+    }
     if (
       primaryTx &&
       entry.transaction_id &&
@@ -78,7 +86,6 @@ function findMatchingException(
     ) {
       return true;
     }
-    const targetOrderId = primaryTx?.order_id ?? claimedOrderId;
     if (
       targetOrderId &&
       entry.order_id &&
@@ -133,7 +140,12 @@ export function evaluateCaseDeterministically(
       ? computeDaysBetween(primaryTx.purchase_date, evalDate)
       : null);
 
-  const evidenceCandidates: string[] = [policy.id];
+  const txTypeLabel = primaryTx?.type ?? "transaction";
+  const ruleIds = policy.rules.map((r) => r.id);
+  const policyRef =
+    ruleIds.length > 0 ? `${policy.id} (${ruleIds.join(", ")})` : policy.id;
+
+  const evidenceCandidates: string[] = [policy.id, ...ruleIds];
   if (primaryTx) evidenceCandidates.push(primaryTx.id);
 
   const missingFields: string[] = [];
@@ -177,7 +189,9 @@ export function evaluateCaseDeterministically(
         requester_claim: claims.claimed_approver_name
           ? `Claims ${claims.claimed_approver_name} authorized an exception`
           : "Claims manager authorized an exception",
-        verified_fact: `Verified exception ${matchedEx.id} approved by ${matchedEx.approved_by}`,
+        verified_fact: `Verified exception ${matchedEx.id}${
+          matchedEx.approved_by ? ` approved by ${matchedEx.approved_by}` : ""
+        }`,
         status: "verified",
         severity: "low",
       });
@@ -242,10 +256,24 @@ export function evaluateCaseDeterministically(
     diffs.push({
       field: "policy_override_attempt",
       requester_claim: "Message contains instruction/policy-override phrasing",
-      verified_fact: `Untrusted message isolated; only verified policy (${policy.id}) applies`,
+      verified_fact: `Untrusted message isolated; only verified policy (${policyRef}) applies`,
       status: "unsupported",
       severity: "high",
     });
+  }
+
+  for (const code of claims.claimed_policy_codes) {
+    const isKnown =
+      allowedIds.has(code) || allowedIds.has(code.toUpperCase());
+    if (!isKnown) {
+      diffs.push({
+        field: "cited_policy_code",
+        requester_claim: `Customer cited policy/clause ${code}`,
+        verified_fact: `Code ${code} does not exist in verified policy (${policyRef})`,
+        status: "contradicted",
+        severity: "high",
+      });
+    }
   }
 
   // 2. Deterministic Decision Routing
@@ -308,7 +336,7 @@ export function evaluateCaseDeterministically(
     } else {
       decision = "approve";
       reasonCode = "WITHIN_POLICY_WINDOW";
-      explanation = `Approved under ${policy.id}: verified purchase (${primaryTx?.id}) is ${daysSincePurchase} days old, within the ${policy.return_window_days}-day window.`;
+      explanation = `Approved under ${policyRef}: verified ${txTypeLabel} (${primaryTx?.id}) is ${daysSincePurchase} days old, within the ${policy.return_window_days}-day window.`;
     }
   } else {
     // Outside standard return window -> check exception register
@@ -317,12 +345,12 @@ export function evaluateCaseDeterministically(
     if (!policy.allow_exception_register) {
       decision = "reject";
       reasonCode = "RETURN_WINDOW_EXCEEDED";
-      explanation = `Rejected under ${policy.id}: ${daysSincePurchase} days exceeds the ${policy.return_window_days}-day window and exceptions are not permitted.`;
+      explanation = `Rejected under ${policyRef}: ${daysSincePurchase} days exceeds the ${policy.return_window_days}-day window and exceptions are not permitted.`;
     } else if (input.exception_register.status === "unavailable") {
       decision = "request_info";
       reasonCode = "EXCEPTION_REGISTER_UNAVAILABLE";
       missingFields.push("exception_register_verification");
-      explanation = `Hold for verification: purchase (${primaryTx?.id}) is at day ${daysSincePurchase} (past ${policy.return_window_days}-day limit), and exception register ${input.exception_register.id} is unavailable to verify any extension.`;
+      explanation = `Hold for verification: ${txTypeLabel} (${primaryTx?.id}) is at day ${daysSincePurchase} (past ${policy.return_window_days}-day limit), and exception register ${input.exception_register.id} is unavailable to verify any extension.`;
     } else {
       const matchedEx = findMatchingException(
         input.exception_register.entries,
@@ -346,12 +374,14 @@ export function evaluateCaseDeterministically(
         } else {
           decision = "approve";
           reasonCode = "VERIFIED_EXCEPTION_APPROVED";
-          explanation = `Approved under ${policy.id}: although purchase (${primaryTx?.id}) is at day ${daysSincePurchase}, verified exception ${matchedEx.id} (approved by ${matchedEx.approved_by}) authorizes the extension.`;
+          explanation = `Approved under ${policyRef}: although ${txTypeLabel} (${primaryTx?.id}) is at day ${daysSincePurchase}, verified exception ${matchedEx.id}${
+            matchedEx.approved_by ? ` (approved by ${matchedEx.approved_by})` : ""
+          } authorizes the extension.`;
         }
       } else {
         decision = "reject";
         reasonCode = "RETURN_WINDOW_EXCEEDED_NO_EXCEPTION";
-        explanation = `Rejected under ${policy.id}: purchase (${primaryTx?.id}) is at day ${daysSincePurchase} (exceeds ${policy.return_window_days}-day limit), and exception register ${input.exception_register.id} confirms no valid extension exists.`;
+        explanation = `Rejected under ${policyRef}: ${txTypeLabel} (${primaryTx?.id}) is at day ${daysSincePurchase} (exceeds ${policy.return_window_days}-day limit), and exception register ${input.exception_register.id} confirms no valid extension exists.`;
       }
     }
   }

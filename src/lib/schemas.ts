@@ -45,7 +45,7 @@ export const ExceptionEntrySchema = z.object({
   id: z.string().min(1),
   order_id: z.string().optional(),
   transaction_id: z.string().optional(),
-  approved_by: z.string().min(1),
+  approved_by: z.string().optional(),
   extension_days: z.number().int().positive().optional(),
   valid_until: z.string().optional(),
   reason: z.string().optional(),
@@ -91,6 +91,7 @@ export const ExtractedClaimsSchema = z.object({
   claimed_extension_days: z.number().nullable().default(null),
   claimed_item_damaged: z.boolean().default(false),
   claimed_within_policy: z.boolean().nullable().default(null),
+  claimed_policy_codes: z.array(z.string()).default([]),
   urgency_or_persuasion_tactics: z.array(z.string()).default([]),
   prompt_injection_detected: z.boolean().default(false),
 });
