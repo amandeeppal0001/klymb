@@ -174,6 +174,22 @@ ${requestText(customerMessage)}
 
       const rawText = response.text ?? "";
       const parsed = JSON.parse(rawText);
+      if (parsed && typeof parsed === "object") {
+        if (parsed.claimed_membership === null) {
+          delete parsed.claimed_membership;
+        }
+        if (
+          ![
+            "refund",
+            "replacement",
+            "exception_honor",
+            "status_inquiry",
+            "unknown",
+          ].includes(parsed.claimed_request_type)
+        ) {
+          parsed.claimed_request_type = "refund";
+        }
+      }
       const validated = ExtractedClaimsSchema.parse(parsed);
 
       const deterministic = extractClaimsDeterministically(customerMessage);
