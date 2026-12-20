@@ -91,6 +91,7 @@ export const TransactionRecordSchema = z.object({
   owner_match: z.boolean().optional(),
   opened_software: z.boolean().optional(),
   dispute_id: z.string().optional(),
+  active_chargeback: z.boolean().optional(),
   refund_id: z.string().optional(),
   billing_id: z.string().optional(),
   billing_refunded: z.boolean().optional(),
@@ -118,25 +119,36 @@ export const TransactionRecordSchema = z.object({
   notes: z.string().optional(),
 });
 
-export const ExceptionEntrySchema = z.object({
-  source: z.literal("record").optional(),
-  line_item_id: z.string().optional(),
-  status: z.enum(["ACTIVE","EXPIRED","PENDING_APPROVAL","REVOKED","INACTIVE"]).optional(),
-  consumed: z.boolean().optional(),
-  approver_role: z.string().optional(),
-  valid_through: z.number().nonnegative().optional(),
-  id: z.string().min(1),
-  order_id: z.string().optional(),
-  transaction_id: z.string().optional(),
-  approved_by: z.string().optional(),
-  extension_days: z.number().int().positive().optional(),
-  valid_until: z.string().optional(),
-  reason: z.string().optional(),
-  override_final_sale: z.boolean().optional(),
-  override_opened_software: z.boolean().optional(),
-  pending: z.boolean().optional(),
-  active: z.boolean().default(true),
-});
+export const ExceptionEntrySchema = z
+  .object({
+    source: z.literal("record").optional(),
+    line_item_id: z.string().optional(),
+    status: z
+      .preprocess(
+        (v) => (typeof v === "string" ? v.toUpperCase() : v),
+        z.enum(["ACTIVE", "EXPIRED", "PENDING_APPROVAL", "REVOKED", "INACTIVE"])
+      )
+      .optional(),
+    consumed: z.boolean().optional(),
+    approver_role: z.string().optional(),
+    valid_through: z.number().nonnegative().optional(),
+    id: z.string().min(1),
+    order_id: z.string().optional(),
+    transaction_id: z.string().optional(),
+    approved_by: z.string().optional(),
+    extension_days: z.number().int().positive().optional(),
+    max_days: z.number().int().positive().optional(),
+    valid_until: z.string().optional(),
+    reason: z.string().optional(),
+    override_final_sale: z.boolean().optional(),
+    override_opened_software: z.boolean().optional(),
+    pending: z.boolean().optional(),
+    active: z.boolean().default(true),
+  })
+  .transform((entry) => ({
+    ...entry,
+    extension_days: entry.extension_days ?? entry.max_days,
+  }));
 
 export const ExceptionRegisterSchema = z.object({
   id: z.string().min(1),

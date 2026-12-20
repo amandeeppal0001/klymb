@@ -128,6 +128,8 @@ export function compilePolicy(text: string): PolicyPacket {
       packet.compare_requested_amount = true;
     } else if (/status\s*=\s*in[_ ]transit/i.test(description) && restricted.test(description)) {
       rule.condition = { when: [{ field: "status", operator: "equals", value: "in_transit" }], effect: { type: "reject" } };
+    } else if (/status\s*=\s*cancelled/i.test(description) && restricted.test(description)) {
+      rule.condition = { when: [{ field: "status", operator: "equals", value: "cancelled" }], effect: { type: "reject" } };
     } else if (/^reject the return request until delivery is confirmed|^escalation rules .*override refund approvals|internal systems .*contradict/i.test(description)) {
       // These precedence and conflict checks run before approval.
     } else if (/untrusted|ignore (?:customer|unverified)|prompt injection/i.test(description)) {
@@ -170,7 +172,9 @@ export function compilePolicy(text: string): PolicyPacket {
       const noExceptions = /\bno exceptions?\b|exceptions? (?:are )?not (?:permitted|allowed)/i.test(description);
       const exception = /\b(?:exceptions?|extensions?|register)\b/i.test(description);
       const proof = /\b(?:photo|proof|image|picture)\b/i.test(description) && /damag|defect/i.test(description);
-      const days = description.match(/\b(\d+)[-\s]*(?:calendar )?days?\b/i);
+      const days =
+        description.match(/\b(\d+)[-\s]*(?:calendar )?days?\b/i) ??
+        description.match(/\b(?:to|through|until|within)\s+day\s*(\d+)\b/i);
       const base = days && /refund|return|window|policy allows|eligible within/i.test(description)
         && !/\b(?:past|beyond|over|after)\s+(?:day\s*)?\d+/i.test(description)
         && !/\b(?:extension|exception)\b.*\b\d+[- ]days?\b/i.test(description);

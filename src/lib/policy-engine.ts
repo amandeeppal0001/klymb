@@ -281,7 +281,9 @@ export function evaluateCaseDeterministically(
         cite(/risk hold/i);
         return verdict("escalate", "ACTIVE_RISK_HOLD", "Active risk hold " + holds[0].id + " requires review.");
       }
-      const disputed = scoped.filter(r => r.type === "chargeback" || r.status === "disputed");
+      const disputed = scoped.filter(
+        r => r.type === "chargeback" || r.status === "disputed" || r.active_chargeback === true || Boolean(r.dispute_id)
+      );
       const delivered = scoped.filter(r => r.status === "delivered" || r.status === "lost_in_transit");
       const conflict = new Set(delivered.map(r => r.status)).size > 1;
       if (disputed.length) {
