@@ -23,7 +23,7 @@ export function simulateAction(params: SimulationParams): SimulatedAction {
         dry_run: true,
         status: "simulated",
         payload: {
-          amount: primaryTx?.amount ?? 0,
+          amount: primaryTx?.amount ?? null,
           currency: primaryTx?.currency ?? "INR",
           transaction_id: primaryTx?.id ?? null,
           reason_code: reasonCode,
@@ -54,6 +54,7 @@ export function simulateAction(params: SimulationParams): SimulatedAction {
           missing_fields: missingFields,
           reason_code: reasonCode,
           hold_case: true,
+          evidence_ids: evidenceIds,
         },
       };
 

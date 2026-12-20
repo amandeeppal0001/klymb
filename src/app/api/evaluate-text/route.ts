@@ -1,15 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verifyPolicy } from "@/lib/verify-policy";
 import { z } from "zod";
-import {
-  extractClaimsWithFallback,
-  generateGroundedExplanation,
-} from "@/lib/claim-extractor";
+import { extractClaimsWithFallback } from "@/lib/claim-extractor";
 import { evaluateCaseDeterministically } from "@/lib/policy-engine";
 import { EvaluationOutputSchema } from "@/lib/schemas";
-import { parsePlainTextCaseWithFallback } from "@/lib/text-case-parser";
+import { parsePlainTextCaseDeterministically } from "@/lib/text-case-parser";
 
 const PlainTextRequestSchema = z.object({
-  case_id: z.string().optional(),
+  case_id: z.string().min(1).optional(),
+  evaluation_date: z.string().optional(),
   policy_text: z.string().min(5, "Please provide your company policy text"),
   records_text: z
     .string()
@@ -20,7 +19,7 @@ const PlainTextRequestSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const parsedReq = PlainTextRequestSchema.safeParse(body);
 
     if (!parsedReq.success) {
@@ -36,18 +35,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const structuredCase = await parsePlainTextCaseWithFallback(parsedReq.data);
+    const structuredCase = parsePlainTextCaseDeterministically(parsedReq.data);
+    if (process.env.VERIFY_POLICY_WITH_GEMINI === "true") {
+      const packet = structuredCase.policy_packet;
+      try {
+        if (!process.env.GEMINI_API_KEY) throw Error("Missing key");
+        const review = await verifyPolicy(packet, process.env.GEMINI_API_KEY);
+        packet.review_required ??= review.review_required;
+      } catch {
+        packet.review_required ??= "Policy compilation or independent verification failed";
+      }
+    }
     const { claims, mode } = await extractClaimsWithFallback(
       structuredCase.customer_message
     );
 
-    const evaluation = evaluateCaseDeterministically(structuredCase, claims, mode);
-    evaluation.reviewer_explanation = await generateGroundedExplanation(
-      structuredCase,
-      evaluation
-    );
-
-    const validatedOutput = EvaluationOutputSchema.parse(evaluation);
+    const validatedOutput = EvaluationOutputSchema.parse(evaluateCaseDeterministically(structuredCase, claims, mode));
     return NextResponse.json(
       {
         evaluation: validatedOutput,
@@ -55,13 +58,7 @@ export async function POST(request: NextRequest) {
       },
       { status: 200 }
     );
-  } catch (error) {
-    return NextResponse.json(
-      {
-        error: "Failed to evaluate custom policy text",
-        message: error instanceof Error ? error.message : "Unknown error",
-      },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: "Unable to validate or evaluate this case" }, { status: 422 });
   }
 }
