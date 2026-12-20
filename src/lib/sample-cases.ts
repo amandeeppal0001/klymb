@@ -8,6 +8,36 @@ export interface PairedScenario {
   caseB: { label: string; expectedDecision: string; input: CaseInput };
 }
 
+function membershipCase(membership: "standard" | "premium"): CaseInput {
+  return {
+    case_id: "TIER-" + membership.toUpperCase(),
+    policy_packet: {
+      id: "POL-BASE",
+      title: "14-day returns with a premium extension",
+      return_window_days: 14,
+      allow_exception_register: false,
+      require_order_id: true,
+      require_defect_proof_for_damaged: false,
+      rules: [{
+        id: "POL-PLUS",
+        description: "Premium members have 30 days to return a purchase.",
+        condition: {
+          when: [{ field: "membership", operator: "equals", value: "premium" }],
+          effect: { type: "set_return_window", days: 30 },
+        },
+      }],
+    },
+    transaction_records: [{
+      id: "TX-710", type: "purchase", order_id: "ORD-710", membership,
+      purchase_date: "2026-06-01", amount: 1800, currency: "INR", status: "delivered",
+    }],
+    evaluation_date: "2026-06-22",
+    exception_register: { id: "REG-710", status: "available", entries: [] },
+    customer_message: "I am a premium member. Please refund ORD-710 on day 21.",
+    attachments: [],
+  };
+}
+
 export const PAIRED_SCENARIOS: PairedScenario[] = [
   {
     id: "demo-day-21-exception",
@@ -264,5 +294,12 @@ export const PAIRED_SCENARIOS: PairedScenario[] = [
         attachments: [],
       },
     },
+  },
+  {
+    id: "verified-membership",
+    title: "Dynamic policy · Verified membership",
+    description: "Both customers claim premium status on day 21. Only the verified membership changes the return window.",
+    caseA: { label: "Case A — Standard membership", expectedDecision: "reject", input: membershipCase("standard") },
+    caseB: { label: "Case B — Premium membership", expectedDecision: "approve", input: membershipCase("premium") },
   },
 ];

@@ -8,12 +8,17 @@
     "start": "next start",
     "lint": "next lint",
     "test": "vitest run",
+    "test:edges": "node scripts/regress.mjs",
+    "test:supplied": "vitest run src/lib/__tests__/supplied.test.ts",
+    "test:rubric": "vitest run src/lib/__tests__/rubric.test.ts src/lib/__tests__/challenge.test.ts",
     "test:watch": "vitest"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
+    "geist": "^1.10.0",
     "lucide-react": "^0.475.0",
     "next": "^15.2.0",
+    "pdfjs-dist": "^5.4.624",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zod": "^3.24.2"
@@ -23,6 +28,8 @@
     "@types/node": "^22.13.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "jiti": "^2.7.0",
+    "playwright-core": "^1.66.1",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.3",
     "vitest": "^3.0.5"
